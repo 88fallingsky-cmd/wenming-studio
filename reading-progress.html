@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Progress</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  font-family: Arial, sans-serif;
+  color: #596b7d;
+  background: transparent;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+#percentage {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.track {
+  width: 100%;
+  height: 7px;
+  background: #dce3ea;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#bar {
+  height: 100%;
+  background: #6485a4;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+input {
+  width: 65px;
+  padding: 6px;
+  background: transparent;
+  border: 1px solid #b9c7d4;
+  border-radius: 5px;
+  color: inherit;
+  text-align: center;
+  font-size: 13px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    color: #a9bfd3;
+  }
+  .track {
+    background: #343e49;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <span>reading progress.</span>
+  <span id="percentage">0%</span>
+</div>
+
+<div class="track">
+  <div id="bar"></div>
+</div>
+
+<div class="pages">
+  <input id="current" type="number" min="0" value="175">
+  <span>/</span>
+  <input id="total" type="number" min="1" value="441">
+  <span>pages</span>
+</div>
+
+<div class="footer">
+  <span id="remaining"></span>
+  <i>One page at a time.</i>
+</div>
+
+<script>
+const current = document.getElementById("current");
+const total = document.getElementById("total");
+
+current.value = localStorage.getItem("readingCurrent") ?? 175;
+total.value = localStorage.getItem("readingTotal") ?? 441;
+
+function update() {
+  const t = Math.max(1, Number(total.value) || 1);
+  const c = Math.min(t, Math.max(0, Number(current.value) || 0));
+  const p = c / t * 100;
+
+  document.getElementById("bar").style.width = p + "%";
+
+  document.getElementById("percentage").textContent =
+    p.toFixed(1).replace(".", ",") + "%";
+
+  document.getElementById("remaining").textContent =
+    (t - c) + " pages left";
+
+  localStorage.setItem("readingCurrent", c);
+  localStorage.setItem("readingTotal", t);
+}
+
+current.addEventListener("input", update);
+total.addEventListener("input", update);
+
+update();
+</script>
+
+</body>
+</html>
