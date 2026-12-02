@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 8px;
+  font-family: Arial, sans-serif;
+  background: transparent;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.card {
+  border: 1px solid #c8d3dc;
+  border-radius: 8px;
+  padding: 18px 4px;
+  text-align: center;
+}
+
+.number {
+  font-size: 30px;
+  font-weight: 600;
+  color: #6485a4;
+  margin-bottom: 6px;
+}
+
+.label {
+  font-size: 12px;
+  color: #81909e;
+  letter-spacing: 0.5px;
+}
+
+#error {
+  font-size: 11px;
+  color: #a66b6b;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+  <div class="card">
+    <div class="number" id="finished">—</div>
+    <div class="label">finished.</div>
+  </div>
+
+  <div class="card">
+    <div class="number" id="reading">—</div>
+    <div class="label">reading.</div>
+  </div>
+
+  <div class="card">
+    <div class="number" id="unread">—</div>
+    <div class="label">unread.</div>
+  </div>
+
+  <div class="card">
+    <div class="number" id="wishlist">—</div>
+    <div class="label">wishlist.</div>
+  </div>
+</div>
+
+<div id="error"></div>
+
+<script>
+async function updateStats() {
+  try {
+    const response = await fetch(
+      "https://novel-dashboard.88fallingsky.workers.dev",
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) throw new Error();
+
+    const data = await response.json();
+
+    for (const key of [
+      "finished", "reading", "unread", "wishlist"
+    ]) {
+      document.getElementById(key).textContent =
+        data[key] ?? "—";
+    }
+
+    document.getElementById("error").textContent = "";
+
+  } catch {
+    document.getElementById("error").textContent =
+      "Unable to refresh statistics.";
+  }
+}
+
+updateStats();
+setInterval(updateStats, 60000);
+</script>
+
+</body>
+</html>
