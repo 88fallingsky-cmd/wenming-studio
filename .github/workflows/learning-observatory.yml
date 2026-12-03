@@ -1,0 +1,40 @@
+
+name: Update Learning Observatory
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: learning-observatory
+  cancel-in-progress: false
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch Notion statistics
+        env:
+          NOTION_LEARNING_TOKEN: ${{ secrets.NOTION_LEARNING_TOKEN }}
+        run: node learning-observatory/fetch-stats.mjs
+
+      - name: Save statistics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add learning-observatory/stats.json
+          git diff --cached --quiet || git commit -m "Update learning statistics"
+          git push
