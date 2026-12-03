@@ -24,8 +24,12 @@ style.textContent = `
   width:clamp(70px,12%,150px);
 }
 
-#little-soul[data-facing="left"] .winwin-art {
-  transform:scaleX(-1);
+#little-soul[data-facing="left"] img.winwin-art {
+  transform:scaleX(-1) !important;
+}
+
+#little-soul[data-facing="right"] img.winwin-art {
+  transform:scaleX(1) !important;
 }
 
 #pet-screen {
