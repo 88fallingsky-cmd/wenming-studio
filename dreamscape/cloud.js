@@ -1,5 +1,5 @@
 
-/* DREAMSCAPE — Cloud Save */
+/* DREAMSCAPE — Cloud Save V2 */
 
 import {
   initializeApp
@@ -16,14 +16,10 @@ import {
 import {
   getFirestore,
   doc,
-  getDoc,
-  setDoc,
-  onSnapshot,
+  getDocFromServer,
   runTransaction,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-/* FIREBASE CONFIGURATION */
 
 const firebaseConfig = {
   apiKey: "AIzaSyDpEvurQH6fpFieOIXp66b2WSyAtiwi7vM",
@@ -31,37 +27,33 @@ const firebaseConfig = {
   projectId: "wenming-studio",
   storageBucket: "wenming-studio.firebasestorage.app",
   messagingSenderId: "753846244230",
-  appId: "1:753846244230:web:55a9478c009ac57a321207",
-  measurementId: "G-3GR59ECM0V"
+  appId: "1:753846244230:web:55a9478c009ac57a321207"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
 const provider = new GoogleAuthProvider();
 
 provider.setCustomParameters({
-  prompt:"select_account"
+  prompt: "select_account"
 });
 
-/* DREAMSCAPE SAVE FILES */
-
 const keys = {
-  garden:"dreamscape-garden-v1",
-  pet:"dreamscape-pet-v1",
-  mood:"dreamscape-mood-v1",
-  magic:"dreamscape-magic-v1"
+  garden: "dreamscape-garden-v1",
+  pet: "dreamscape-pet-v1",
+  mood: "dreamscape-mood-v1",
+  magic: "dreamscape-magic-v1"
 };
 
 const ownerKey = "dreamscape-cloud-owner";
 
-let currentUser = null;
+let user = null;
+let baseline = null;
+let localBaseline = null;
 let ready = false;
-let saving = false;
-let conflict = false;
-let baseline = {};
-let unsubscribe = null;
-let generation = 0;
+let busy = false;
 
 /* INTERFACE */
 
@@ -70,53 +62,38 @@ const style = document.createElement("style");
 style.textContent = `
 #cloud-panel {
   position:absolute;
-  bottom:18px;
   right:20px;
+  bottom:18px;
   z-index:9;
   text-align:right;
-  font-family:Georgia,serif;
+  color:#eadbc0;
 }
 
-#cloud-login {
-  padding:9px 17px;
-  font-size:12px;
-  color:#eadbc0;
+#cloud-panel button {
+  padding:8px 15px;
+  margin:3px;
+  font-size:11px;
   background:#0b1936dd;
   border:1px solid #c6b38c88;
   border-radius:20px;
-  backdrop-filter:blur(8px);
 }
 
 #cloud-status {
-  font-size:10px;
-  margin-top:7px;
-  color:#d1dfef;
+  font-size:11px;
+  margin-top:5px;
   text-shadow:0 1px 5px #000;
 }
 
-#cloud-reload {
-  display:none;
-  padding:7px 14px;
-  margin-top:7px;
-  font-size:11px;
-}
-
-#cloud-guard {
+#cloud-lock {
   position:absolute;
   inset:0;
   z-index:100;
   display:none;
   align-items:center;
   justify-content:center;
-  background:#071426f5;
-  padding:25px;
+  background:#071426;
   text-align:center;
-}
-
-#cloud-guard-card {
-  max-width:420px;
-  color:#eadbc0;
-  line-height:1.7;
+  padding:25px;
 }
 `;
 
@@ -127,85 +104,63 @@ const panel = document.createElement("div");
 panel.id = "cloud-panel";
 
 panel.innerHTML = `
-  <button id="cloud-login">
-    ☁ Connect my world
-  </button>
-
-  <div id="cloud-status">
-    Local save
-  </div>
-
-  <button id="cloud-reload">
-    Refresh my world
-  </button>
+  <button id="cloud-login">☁ Connect</button>
+  <button id="cloud-save" hidden>Save</button>
+  <button id="cloud-load" hidden>Load</button>
+  <div id="cloud-status">Local save</div>
 `;
 
-document.getElementById("world")
-  .appendChild(panel);
+document.getElementById("world").appendChild(panel);
 
-const guard = document.createElement("div");
+const lock = document.createElement("div");
 
-guard.id = "cloud-guard";
+lock.id = "cloud-lock";
 
-guard.innerHTML = `
-  <div id="cloud-guard-card">
+lock.innerHTML = `
+  <div>
     <h2>✦ Dreamscape ✦</h2>
-    <p id="cloud-guard-message"></p>
-    <button id="cloud-guard-action">
-      Continue
-    </button>
+    <p id="cloud-lock-message"></p>
+    <button id="cloud-unlock">Sign in</button>
   </div>
 `;
 
-document.getElementById("world")
-  .appendChild(guard);
+document.getElementById("world").appendChild(lock);
 
-const loginButton =
-  document.getElementById("cloud-login");
+const loginButton = document.getElementById("cloud-login");
+const saveButton = document.getElementById("cloud-save");
+const loadButton = document.getElementById("cloud-load");
 
-const reloadButton =
-  document.getElementById("cloud-reload");
-
-function status(message) {
-  document.getElementById("cloud-status")
-    .textContent = message;
+function status(text) {
+  document.getElementById("cloud-status").textContent = text;
 }
 
-function blockWorld(message,label,action) {
+function protect(message, action, label) {
 
-  guard.style.display = "flex";
+  lock.style.display = "flex";
 
   document.getElementById(
-    "cloud-guard-message"
+    "cloud-lock-message"
   ).textContent = message;
 
-  const button = document.getElementById(
-    "cloud-guard-action"
-  );
+  const button = document.getElementById("cloud-unlock");
 
-  button.textContent = label;
+  button.textContent = label || "Sign in";
   button.onclick = action;
 
 }
 
-function unblockWorld() {
-  guard.style.display = "none";
-}
-
-/* LOCAL STORAGE */
+/* LOCAL DATA */
 
 function readLocal() {
 
   const data = {};
 
-  for(const [name,key] of Object.entries(keys)) {
+  for (const [name, key] of Object.entries(keys)) {
 
     const raw = localStorage.getItem(key);
 
-    if(raw !== null) {
-      try {
-        data[name] = JSON.parse(raw);
-      } catch {}
+    if (raw !== null) {
+      data[name] = JSON.parse(raw);
     }
 
   }
@@ -214,20 +169,52 @@ function readLocal() {
 
 }
 
-function same(a,b) {
-  return JSON.stringify(a) === JSON.stringify(b);
+function normalize(value) {
+
+  if (Array.isArray(value)) {
+    return value.map(normalize);
+  }
+
+  if (value && typeof value === "object") {
+
+    return Object.fromEntries(
+      Object.keys(value).sort().map(
+        key => [key, normalize(value[key])]
+      )
+    );
+
+  }
+
+  return value;
+
 }
 
-function applyLocal(data) {
+function same(a, b) {
 
-  for(const [name,key] of Object.entries(keys)) {
+  return JSON.stringify(normalize(a)) ===
+         JSON.stringify(normalize(b));
 
-    if(Object.prototype.hasOwnProperty.call(
-      data,name
-    )) {
+}
+
+function backup() {
+
+  localStorage.setItem(
+    "dreamscape-manual-backup-" + Date.now(),
+    JSON.stringify(readLocal())
+  );
+
+}
+
+function restore(data) {
+
+  backup();
+
+  for (const [name, key] of Object.entries(keys)) {
+
+    if (Object.hasOwn(data, name)) {
 
       localStorage.setItem(
-        key,JSON.stringify(data[name])
+        key, JSON.stringify(data[name])
       );
 
     } else {
@@ -240,17 +227,29 @@ function applyLocal(data) {
 
 }
 
-function clearLocal() {
+function timeout(promise) {
 
-  Object.values(keys).forEach(key => {
-    localStorage.removeItem(key);
-  });
+  let timer;
 
-  localStorage.removeItem(ownerKey);
+  return Promise.race([
+
+    promise,
+
+    new Promise((_, reject) => {
+
+      timer = setTimeout(() => {
+
+        reject(new Error("Connection timeout"));
+
+      }, 15000);
+
+    })
+
+  ]).finally(() => clearTimeout(timer));
 
 }
 
-/* GOOGLE LOGIN */
+/* LOGIN */
 
 async function login() {
 
@@ -258,420 +257,370 @@ async function login() {
 
     status("Connecting...");
 
-    await signInWithPopup(auth,provider);
+    await signInWithPopup(auth, provider);
 
-  } catch(error) {
+  } catch (error) {
 
     console.error(error);
-    status("Login failed — try again");
-
-    if(localStorage.getItem(ownerKey)) {
-
-      blockWorld(
-        "Please sign in to protect your saved world.",
-        "Sign in with Google",
-        login
-      );
-
-    }
+    status("Login failed");
 
   }
 
 }
 
-/* LOAD CLOUD DATA */
+/* CHECK CLOUD */
 
-async function loadCloud(user,session) {
+async function connect() {
+
+  if (!user || busy) return;
 
   ready = false;
-  conflict = false;
+  busy = true;
 
-  const ref = doc(db,"dreamscape",user.uid);
-
-  blockWorld(
-    "Connecting to your saved world...",
-    "Retry",
-    () => location.reload()
-  );
+  const account = user.uid;
 
   try {
 
-    const snapshot = await getDoc(ref);
+    status("Checking cloud...");
 
-    if(session !== generation) return;
+    const ref = doc(db, "dreamscape", account);
 
-    const local = readLocal();
+    const snapshot = await timeout(
+      getDocFromServer(ref)
+    );
 
-    const owner =
-      localStorage.getItem(ownerKey);
+    if (auth.currentUser?.uid !== account) return;
 
-    let cloud = snapshot.exists()
+    const remote = snapshot.exists()
       ? snapshot.data().progress || {}
       : {};
 
-    if(!snapshot.exists()) {
+    const local = readLocal();
+    const owner = localStorage.getItem(ownerKey);
 
-      let initial = {};
+    baseline = remote;
+    localBaseline = local;
 
-      if(!owner || owner === user.uid) {
+    saveButton.hidden = false;
+    loadButton.hidden = false;
 
-        const migrate =
-          Object.keys(local).length > 0 &&
-          confirm(
-            "Import this device's existing Dreamscape progress into your Google account?"
-          );
+    if (owner && owner !== account) {
 
-        if(migrate) initial = local;
-
-      }
-
-      cloud = await runTransaction(
-        db,
-        async transaction => {
-
-          const latest =
-            await transaction.get(ref);
-
-          if(latest.exists()) {
-
-            return latest.data().progress || {};
-
-          }
-
-          transaction.set(ref,{
-            progress:initial,
-            updatedAt:serverTimestamp()
-          });
-
-          return initial;
-
-        }
+      protect(
+        "This device contains another account's progress.",
+        logout,
+        "Sign out"
       );
 
-    } else if(
-      !owner &&
-      Object.keys(local).length > 0 &&
-      !same(local,cloud)
-    ) {
-
-      const proceed = confirm(
-        "Your account already has a saved world. Load the cloud version? Existing local progress will be kept in a browser backup."
-      );
-
-      if(!proceed) {
-
-        await signOut(auth);
-        return;
-
-      }
-
-    }
-
-    if(session !== generation) return;
-
-    const needsReload = !same(local,cloud);
-
-    if(needsReload) {
-
-      localStorage.setItem(
-        "dreamscape-backup-" + Date.now(),
-        JSON.stringify({
-          owner:owner,
-          progress:local
-        })
-      );
-
-      applyLocal(cloud);
-
-    }
-
-    localStorage.setItem(ownerKey,user.uid);
-
-    baseline = cloud;
-
-    if(needsReload) {
-
-      location.reload();
       return;
 
     }
 
-    ready = true;
+    lock.style.display = "none";
 
-    status("☁ Cloud connected");
-    unblockWorld();
+    if (!Object.keys(remote).length) {
 
-    watchCloud(ref,session);
+      status("Cloud empty — click Save");
 
-  } catch(error) {
+    } else if (!same(local, remote)) {
 
-    console.error(error);
-
-    status("Cloud connection failed");
-
-    blockWorld(
-      "Your saved world could not be loaded. Local progress has not been intentionally deleted.",
-      "Retry connection",
-      () => location.reload()
-    );
-
-  }
-
-}
-
-/* AUTOMATIC SAVE */
-
-async function saveCloud() {
-
-  if(
-    !ready ||
-    !currentUser ||
-    saving ||
-    conflict
-  ) return;
-
-  const local = readLocal();
-
-  if(same(local,baseline)) return;
-
-  saving = true;
-
-  const session = generation;
-
-  const ref = doc(
-    db,"dreamscape",currentUser.uid
-  );
-
-  const expected = baseline;
-
-  try {
-
-    status("☁ Saving...");
-
-    await runTransaction(
-      db,
-      async transaction => {
-
-        const snapshot =
-          await transaction.get(ref);
-
-        const remote = snapshot.exists()
-          ? snapshot.data().progress || {}
-          : {};
-
-        if(!same(remote,expected)) {
-          throw new Error("SYNC_CONFLICT");
-        }
-
-        transaction.set(ref,{
-          progress:local,
-          updatedAt:serverTimestamp()
-        });
-
-      }
-    );
-
-    if(session !== generation) return;
-
-    baseline = local;
-
-    status("☁ All memories saved");
-
-  } catch(error) {
-
-    if(session !== generation) return;
-
-    if(error.message === "SYNC_CONFLICT") {
-
-      conflict = true;
-
-      status("Another device updated your world");
-
-      reloadButton.style.display = "inline-block";
+      status("Cloud available — choose Load or Save");
 
     } else {
 
-      console.error(error);
-      status("Offline or save failed — retrying");
+      localStorage.setItem(ownerKey, account);
+
+      ready = true;
+      status("☁ Cloud connected");
+
+    }
+
+  } catch (error) {
+
+    console.error(error);
+    status("Connection failed — click Connect again");
+
+    if (localStorage.getItem(ownerKey)) {
+
+      protect(
+        "Could not verify your saved account.",
+        connect,
+        "Retry"
+      );
 
     }
 
   } finally {
 
-    saving = false;
+    busy = false;
 
   }
 
 }
 
-/* DETECT CHANGES FROM OTHER DEVICES */
+/* SAVE */
 
-function watchCloud(ref,session) {
+async function save(manual = false) {
 
-  if(unsubscribe) unsubscribe();
+  if (!user || busy || baseline === null) return;
 
-  unsubscribe = onSnapshot(
-    ref,
-    snapshot => {
+  if (!manual && !ready) return;
 
-      if(
-        session !== generation ||
-        !ready ||
-        saving ||
-        snapshot.metadata.hasPendingWrites ||
-        snapshot.metadata.fromCache
-      ) return;
+  const account = user.uid;
+  const owner = localStorage.getItem(ownerKey);
+
+  if (owner && owner !== account) return;
+
+  const local = readLocal();
+
+  if (!manual && same(local, localBaseline)) return;
+
+  if (manual) {
+
+    if (!confirm(
+      "Save this device's progress to your Google account?"
+    )) return;
+
+    backup();
+
+  }
+
+  busy = true;
+
+  try {
+
+    status("☁ Saving...");
+
+    const ref = doc(db, "dreamscape", account);
+
+    const expected = baseline;
+
+    await runTransaction(db, async transaction => {
+
+      const snapshot = await transaction.get(ref);
 
       const remote = snapshot.exists()
         ? snapshot.data().progress || {}
         : {};
 
-      if(!same(remote,baseline)) {
+      if (!same(remote, expected)) {
 
-        conflict = true;
-
-        status("New memories from another device");
-
-        reloadButton.style.display =
-          "inline-block";
+        throw new Error("SYNC_CONFLICT");
 
       }
 
-    },
-    error => {
-      console.error(error);
-      status("Cloud connection interrupted");
-    }
-  );
+      transaction.set(ref, {
+        progress: local,
+        updatedAt: serverTimestamp()
+      });
 
-}
+    });
 
-/* RELOAD REMOTE WORLD */
+    if (auth.currentUser?.uid !== account) return;
 
-reloadButton.onclick = () => {
+    baseline = local;
+    localBaseline = local;
 
-  if(confirm(
-    "Load the latest cloud save? Unsynced local changes will be kept in a browser backup."
-  )) {
+    localStorage.setItem(ownerKey, account);
 
-    localStorage.setItem(
-      "dreamscape-backup-" + Date.now(),
-      JSON.stringify({
-        owner:currentUser?.uid,
-        progress:readLocal()
-      })
+    ready = true;
+
+    status("☁ All memories saved");
+
+  } catch (error) {
+
+    console.error(error);
+
+    ready = false;
+
+    status(
+      error.message === "SYNC_CONFLICT"
+        ? "Cloud changed — check Load"
+        : "Save failed — try again"
     );
 
-    location.reload();
+  } finally {
+
+    busy = false;
 
   }
 
-};
+}
+
+/* LOAD */
+
+async function load() {
+
+  if (!user || busy) return;
+
+  const account = user.uid;
+
+  const owner = localStorage.getItem(ownerKey);
+
+  if (owner && owner !== account) return;
+
+  busy = true;
+
+  try {
+
+    status("Reading cloud...");
+
+    const snapshot = await timeout(
+      getDocFromServer(
+        doc(db, "dreamscape", account)
+      )
+    );
+
+    if (auth.currentUser?.uid !== account) return;
+
+    const remote = snapshot.exists()
+      ? snapshot.data().progress || {}
+      : {};
+
+    if (!Object.keys(remote).length) {
+
+      status("Cloud empty — local data protected");
+      return;
+
+    }
+
+    if (!confirm(
+      "Load cloud progress? Your current progress will be backed up."
+    )) {
+
+      status("Load cancelled");
+      return;
+
+    }
+
+    restore(remote);
+
+    localStorage.setItem(ownerKey, account);
+
+    ready = false;
+
+    status("Cloud loaded — refresh manually");
+
+    protect(
+      "Your cloud memories are ready.",
+      () => location.reload(),
+      "Refresh my world"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+    status("Load failed — local data protected");
+
+  } finally {
+
+    busy = false;
+
+  }
+
+}
 
 /* LOGOUT */
 
 async function logout() {
 
-  if(!confirm(
-    "Disconnect your Google account from this device?"
-  )) return;
+  if (busy) return;
 
-  if(saving) {
+  if (!confirm("Disconnect your account?")) return;
 
-    status("Please wait until saving finishes");
-    return;
+  if (ready) await save();
 
-  }
+  const owner = localStorage.getItem(ownerKey);
 
-  await saveCloud();
+  if (owner === user?.uid &&
+      !same(readLocal(), localBaseline)) {
 
-  if(
-    conflict ||
-    !same(readLocal(),baseline)
-  ) {
-
-    alert(
-      "Some changes are not saved yet. Resolve the sync status before signing out."
-    );
-
+    alert("Please save your changes first.");
     return;
 
   }
 
   ready = false;
 
-  if(unsubscribe) unsubscribe();
-
   try {
+
+    if (owner === user?.uid) {
+
+      backup();
+
+      Object.values(keys).forEach(
+        key => localStorage.removeItem(key)
+      );
+
+      localStorage.removeItem(ownerKey);
+
+    }
 
     await signOut(auth);
 
-    clearLocal();
+    protect(
+      "Account disconnected.",
+      () => location.reload(),
+      "Return to Dreamscape"
+    );
 
-    location.reload();
-
-  } catch(error) {
+  } catch (error) {
 
     console.error(error);
-    location.reload();
+    status("Disconnect failed");
 
   }
 
 }
 
-/* AUTHENTICATION STATE */
+/* AUTH STATE */
 
-blockWorld(
-  "Preparing your world...",
-  "Retry",
-  () => location.reload()
+protect(
+  "Checking your world...",
+  login,
+  "Connect"
 );
 
-onAuthStateChanged(auth,async user => {
+onAuthStateChanged(auth, async account => {
 
-  generation++;
-
-  const session = generation;
-
+  user = account;
   ready = false;
+  baseline = null;
 
-  if(unsubscribe) {
-
-    unsubscribe();
-    unsubscribe = null;
-
-  }
-
-  currentUser = user;
-
-  if(user) {
+  if (account) {
 
     loginButton.textContent = "☁ Disconnect";
 
-    loginButton.onclick = logout;
+    loginButton.onclick = () => {
 
-    await loadCloud(user,session);
+      if (baseline === null) connect();
+      else logout();
+
+    };
+
+    await connect();
 
   } else {
 
-    loginButton.textContent =
-      "☁ Connect my world";
-
+    loginButton.textContent = "☁ Connect";
     loginButton.onclick = login;
+
+    saveButton.hidden = true;
+    loadButton.hidden = true;
 
     status("Local save");
 
-    if(localStorage.getItem(ownerKey)) {
+    if (localStorage.getItem(ownerKey)) {
 
-      blockWorld(
-        "This device contains an account's saved world. Sign in to continue.",
-        "Sign in with Google",
-        login
+      protect(
+        "Sign in to access your saved world.",
+        login,
+        "Sign in with Google"
       );
 
     } else {
 
-      unblockWorld();
+      lock.style.display = "none";
 
     }
 
@@ -679,19 +628,11 @@ onAuthStateChanged(auth,async user => {
 
 });
 
-/* CHECK FOR LOCAL CHANGES */
+saveButton.onclick = () => save(true);
+loadButton.onclick = load;
 
-setInterval(saveCloud,5000);
+/* AUTO SAVE */
 
-window.addEventListener("online",saveCloud);
+setInterval(() => save(), 10000);
 
-document.addEventListener(
-  "visibilitychange",
-  () => {
-
-    if(document.visibilityState === "hidden") {
-      saveCloud();
-    }
-
-  }
-);
+window.addEventListener("online", () => save());
