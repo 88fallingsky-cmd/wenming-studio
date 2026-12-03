@@ -1,4 +1,8 @@
 
+/* DREAMSCAPE — Interactive World */
+
+const scene = document.getElementById("background");
+
 const locations = [
   {
     name: "The Reading Room",
@@ -45,3 +49,285 @@ const locations = [
     ]
   }
 ];
+
+const pageLinks = {
+  // Notion page links will be added here.
+};
+
+/* Interface styles */
+
+const gameStyle = document.createElement("style");
+
+gameStyle.textContent = `
+.hotspot {
+  position: absolute;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: transparent;
+  cursor: pointer;
+  z-index: 5;
+  transition: .4s;
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+  transform: none;
+  background: rgba(170,210,255,.12);
+  border-color: rgba(220,235,255,.6);
+  box-shadow:
+    inset 0 0 30px #a5d5ff55,
+    0 0 25px #a5d5ff66;
+}
+
+.hotspot-label {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 8px 14px;
+  background: #10253be8;
+  border: 1px solid #b8ad89;
+  border-radius: 20px;
+  color: #f3ead6;
+  font-size: clamp(9px,1.3vw,14px);
+  opacity: 0;
+  transition: .4s;
+  pointer-events: none;
+}
+
+.hotspot:hover .hotspot-label,
+.hotspot:focus-visible .hotspot-label {
+  opacity: 1;
+}
+
+#destination-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4,12,27,.65);
+  backdrop-filter: blur(9px);
+}
+
+.destination-card {
+  width: min(420px,85%);
+  max-height: 85%;
+  overflow: auto;
+  padding: 30px;
+  text-align: center;
+  border: 1px solid #b8ad89;
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,#203f60f5,#091a30f5
+  );
+  box-shadow: 0 0 60px #84baff44;
+  animation: menuAppear .7s ease;
+}
+
+@keyframes menuAppear {
+  from {
+    opacity: 0;
+    transform: scale(.8) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.destination-card h2 {
+  font-weight: normal;
+  font-style: italic;
+  color: #f4e9ce;
+}
+
+.destination-card p {
+  font-size: 13px;
+  color: #b8cde2;
+  line-height: 1.6;
+}
+
+.destination-option {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.destination-close {
+  margin-top: 15px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+}
+
+#portal-effect {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,#fff,#a6caff,#786bc9,#071426
+  );
+  transition: opacity .65s ease;
+}
+
+#particles {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot, #portal-effect {
+    transition: none;
+  }
+
+  .destination-card {
+    animation: none;
+  }
+}
+`;
+
+document.head.appendChild(gameStyle);
+
+/* Destination menu */
+
+const menu = document.createElement("div");
+menu.id = "destination-menu";
+document.getElementById("world").appendChild(menu);
+
+const portalEffect = document.createElement("div");
+portalEffect.id = "portal-effect";
+document.getElementById("world").appendChild(portalEffect);
+
+let transitioning = false;
+
+function portalTransition(action) {
+
+  if (transitioning) return;
+
+  transitioning = true;
+  portalEffect.style.opacity = "1";
+
+  setTimeout(() => {
+    action();
+    portalEffect.style.opacity = "0";
+    transitioning = false;
+  }, 650);
+
+}
+
+function openLocation(location) {
+
+  portalTransition(() => {
+
+    menu.innerHTML = "";
+
+    const card = document.createElement("div");
+    card.className = "destination-card";
+
+    const symbol = document.createElement("div");
+    symbol.style.fontSize = "36px";
+    symbol.textContent = location.icon;
+
+    const title = document.createElement("h2");
+    title.textContent = location.name;
+
+    const description = document.createElement("p");
+    description.textContent = location.description;
+
+    card.append(symbol, title, description);
+
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+
+    location.destinations.forEach(destination => {
+
+      const button = document.createElement("button");
+
+      button.className = "destination-option";
+      button.textContent = destination + "  ✦";
+
+      button.onclick = () => {
+
+        if (pageLinks[destination]) {
+
+          portalTransition(() => {
+            window.location.href = pageLinks[destination];
+          });
+
+        } else {
+
+          status.textContent =
+            "This destination is still being built ♡";
+
+        }
+
+      };
+
+      card.appendChild(button);
+
+    });
+
+    card.appendChild(status);
+
+    const close = document.createElement("button");
+    close.className = "destination-close";
+    close.textContent = "← Return to my world";
+
+    close.onclick = () => {
+
+      portalTransition(() => {
+        menu.style.display = "none";
+      });
+
+    };
+
+    card.appendChild(close);
+    menu.appendChild(card);
+    menu.style.display = "flex";
+
+  });
+
+}
+
+/* Interactive objects */
+
+locations.forEach(location => {
+
+  const hotspot = document.createElement("button");
+
+  hotspot.className = "hotspot";
+  hotspot.setAttribute("aria-label", location.name);
+
+  hotspot.style.left = location.x + "%";
+  hotspot.style.top = location.y + "%";
+  hotspot.style.width = location.w + "%";
+  hotspot.style.height = location.h + "%";
+
+  const label = document.createElement("span");
+
+  label.className = "hotspot-label";
+  label.textContent = location.icon + " " + location.name;
+
+  hotspot.appendChild(label);
+
+  hotspot.onclick = () => openLocation(location);
+
+  scene.appendChild(hotspot);
+
+});
+
+document.addEventListener("keydown", event => {
+
+  if (event.key === "Escape") {
+    menu.style.display = "none";
+  }
+
+});
