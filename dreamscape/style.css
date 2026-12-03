@@ -169,6 +169,23 @@
   );
 }
 
+#world {
+  background: url("assets/world.png") center / cover no-repeat;
+}
+
+#world::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(25px);
+  background: rgba(5, 15, 30, .35);
+  pointer-events: none;
+}
+
+#background {
+  box-shadow: 0 0 60px #071426;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
