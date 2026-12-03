@@ -173,7 +173,7 @@ function replaceCat(container) {
 
   };
 
-  img.src = "assets/winwin.png";
+  img.src = "winwin.png";
 
 }
 
