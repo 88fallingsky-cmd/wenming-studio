@@ -1,0 +1,176 @@
+
+/* DREAMSCAPE — Living Environment */
+
+#world {
+  isolation: isolate;
+}
+
+/* Keep the entire scenery visible */
+#background {
+  inset: auto;
+  width: min(100vw, 177.7778vh);
+  height: min(56.25vw, 100vh);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background-size: 100% 100%;
+  overflow: hidden;
+}
+
+/* Magical portal */
+#background::before {
+  content: "";
+  position: absolute;
+  left: 71.5%;
+  top: 30%;
+  width: 10%;
+  height: 28%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    transparent 35%,
+    rgba(161, 148, 255, .45) 65%,
+    transparent 78%
+  );
+  filter: blur(5px);
+  animation: portalGlow 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes portalGlow {
+  0%, 100% {
+    opacity: .3;
+    transform: scale(.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* Waterfall animation */
+#background::after {
+  content: "";
+  position: absolute;
+  left: 71.8%;
+  top: 61%;
+  width: 5.6%;
+  height: 10%;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    rgba(170, 225, 255, .65) 12px,
+    transparent 25px
+  );
+  background-size: 100% 50px;
+  animation: flowingWater 1.3s linear infinite;
+  filter: blur(2px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+@keyframes flowingWater {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 50px;
+  }
+}
+
+/* Floating magical particles */
+.star {
+  width: 3px;
+  height: 3px;
+  background: #fff2c7;
+  box-shadow:
+    0 0 6px #fff,
+    0 0 15px #a5d9ff,
+    0 0 25px #87bfff;
+  animation-name: floatingMagic;
+}
+
+@keyframes floatingMagic {
+  0% {
+    opacity: 0;
+    transform: translate(0, 15px) scale(.5);
+  }
+  50% {
+    opacity: .9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(20px, -40px) scale(1.3);
+  }
+}
+
+/* Soft ambient lighting */
+#world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 45% 50%,
+    rgba(112, 175, 255, .08),
+    transparent 65%
+  );
+  animation: ambientLight 7s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes ambientLight {
+  0%, 100% {
+    opacity: .2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Interface styling */
+#title, #clock, #message {
+  z-index: 3;
+  text-shadow:
+    0 2px 8px #071426,
+    0 0 20px #071426;
+}
+
+#title {
+  font-weight: normal;
+  color: #f1e9d8;
+}
+
+#intro {
+  background: rgba(5, 15, 30, .55);
+  backdrop-filter: blur(8px);
+}
+
+#enter {
+  animation: enterGlow 3s ease-in-out infinite;
+}
+
+@keyframes enterGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px #739ac333;
+  }
+  50% {
+    box-shadow: 0 0 30px #a4c9ff66;
+  }
+}
+
+/* Cinematic transition */
+#transition {
+  background: radial-gradient(
+    circle,
+    #ffffff,
+    #b5d4ff,
+    #536da6
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+  }
+}
