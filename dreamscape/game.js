@@ -50,8 +50,33 @@ const locations = [
   }
 ];
 
+
 const pageLinks = {
-  // Notion page links will be added here.
+
+  "The Lighthouse":
+    "https://app.notion.com/p/wenming-studio-4285f1ba3020803890f5e20ab62c916a",
+
+  "The Compass":
+    "https://app.notion.com/p/life-planning-4285f1ba302080c8afeec11947930eb7",
+
+  "Beyond the Horizon":
+    "https://app.notion.com/p/goals-and-dreams-4285f1ba30208013b5c8ecc6c7fbc374",
+
+  "The Treasure Vault":
+    "https://app.notion.com/p/Money-4255f1ba3020808b8b8cd3db3a18152f",
+
+  "Learning Center":
+    "https://app.notion.com/p/learning-center-4285f1ba302080b688c2f2035435546c",
+
+  "The Silent Sea":
+    "https://app.notion.com/p/personal-journal-4285f1ba3020806b9998ef81eb190e35",
+
+  "The Wishing Well":
+    "https://app.notion.com/p/wishlist-4285f1ba3020809bbcb6c79a67d6f2e1",
+
+  "The Reading Room":
+    "https://app.notion.com/p/the-reading-room-4295f1ba3020806ea61ceb0f2a7942c5"
+
 };
 
 /* Interface styles */
@@ -259,7 +284,7 @@ function openLocation(location) {
         if (pageLinks[destination]) {
 
           portalTransition(() => {
-            window.location.href = pageLinks[destination];
+            window.open(pageLinks[destination], "_blank", "noopener,noreferrer");
           });
 
         } else {
