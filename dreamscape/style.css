@@ -191,3 +191,65 @@
     animation: none !important;
   }
 }
+
+
+/* WINWIN — Storybook Character */
+
+#little-soul {
+  width: clamp(85px, 15%, 190px);
+  transform: translateY(-25%);
+  filter: drop-shadow(0 6px 8px #0005);
+}
+
+#little-soul .winwin-art {
+  transform-origin: bottom center;
+  animation: winwinIdle 4s ease-in-out infinite;
+}
+
+@keyframes winwinIdle {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015, 1.025);
+  }
+}
+
+#little-soul.walking .winwin-art {
+  animation: winwinWalk .5s ease-in-out infinite;
+}
+
+@keyframes winwinWalk {
+  0%, 100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(1deg);
+  }
+}
+
+#little-soul.sleeping .winwin-art {
+  animation: winwinSleep 5s ease-in-out infinite;
+}
+
+@keyframes winwinSleep {
+  0%, 100% {
+    transform: scale(1.03, .88);
+  }
+  50% {
+    transform: scale(1.03, .91);
+  }
+}
+
+#little-soul:hover {
+  filter: drop-shadow(0 0 12px #b6d5ff55);
+}
+
+#cat-emotion {
+  color: #f5dfb5;
+  text-shadow: 0 0 15px #d8c7ff;
+}
+
+.pet-butterfly {
+  filter: drop-shadow(0 0 12px #ffe6ad);
+}
