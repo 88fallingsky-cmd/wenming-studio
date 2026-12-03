@@ -1,4 +1,3 @@
-
 /* DREAMSCAPE — Little Soul */
 
 (() => {
@@ -41,70 +40,11 @@ style.textContent = `
   position:absolute;
   left:34%;
   top:76%;
-  width:clamp(65px,10%,130px);
+  width:clamp(70px,12%,150px);
   z-index:8;
   cursor:pointer;
   transition:left 5s linear,top 5s linear;
   filter:drop-shadow(0 5px 5px #0008);
-}
-
-#little-soul svg {
-  width:100%;
-  overflow:visible;
-}
-
-.cat-body {
-  transform-origin:75px 100px;
-  animation:catBreathing 3s ease-in-out infinite;
-}
-
-.cat-tail {
-  transform-origin:108px 91px;
-  animation:tailWag 3s ease-in-out infinite;
-}
-
-.cat-eyes {
-  transform-origin:center;
-  transform-box:fill-box;
-  animation:catBlink 6s infinite;
-}
-
-@keyframes catBreathing {
-  0%,100% {transform:scaleY(1)}
-  50% {transform:scaleY(1.035)}
-}
-
-@keyframes tailWag {
-  0%,100% {transform:rotate(-5deg)}
-  50% {transform:rotate(12deg)}
-}
-
-@keyframes catBlink {
-  0%,44%,48%,100% {transform:scaleY(1)}
-  46% {transform:scaleY(.05)}
-}
-
-#little-soul.walking svg {
-  animation:catWalk .4s infinite alternate;
-}
-
-@keyframes catWalk {
-  from {transform:translateY(0) rotate(-2deg)}
-  to {transform:translateY(-4px) rotate(2deg)}
-}
-
-#little-soul.sleeping svg {
-  transform:scaleY(.72);
-  transform-origin:bottom;
-}
-
-#little-soul.sleeping .cat-eyes {
-  animation:none;
-  transform:scaleY(.05);
-}
-
-#little-soul.sleeping .cat-tail {
-  animation:none;
 }
 
 .cat-name {
@@ -135,9 +75,17 @@ style.textContent = `
 }
 
 @keyframes catFloat {
-  0% {opacity:0;transform:translate(-50%,0)}
-  20% {opacity:1}
-  100% {opacity:0;transform:translate(-50%,-55px)}
+  0% {
+    opacity:0;
+    transform:translate(-50%,0);
+  }
+  20% {
+    opacity:1;
+  }
+  100% {
+    opacity:0;
+    transform:translate(-50%,-55px);
+  }
 }
 
 #pet-screen {
@@ -232,7 +180,10 @@ style.textContent = `
   0% {transform:translate(0,0)}
   30% {transform:translate(30px,-45px)}
   60% {transform:translate(70px,-10px)}
-  100% {transform:translate(100px,-60px);opacity:0}
+  100% {
+    transform:translate(100px,-60px);
+    opacity:0;
+  }
 }
 
 @media(prefers-reduced-motion:reduce) {
@@ -247,100 +198,17 @@ style.textContent = `
 
 document.head.appendChild(style);
 
-/* Temporary cat illustration */
+/* Winwin artwork */
 
 function catArt() {
-
-return `
-<svg viewBox="0 0 160 145"
-  xmlns="http://www.w3.org/2000/svg">
-
-  <ellipse cx="80" cy="132"
-    rx="57" ry="8" fill="#02091366"/>
-
-  <g class="cat-tail">
-    <path d="M106 105
-      C154 125 166 69 139 57
-      C120 48 115 72 128 80
-      C144 96 119 101 106 91Z"
-      fill="#141c2b" stroke="#35465c"
-      stroke-width="2"/>
-  </g>
-
-  <g class="cat-body">
-
-    <ellipse cx="77" cy="99"
-      rx="49" ry="34" fill="#172030"
-      stroke="#394b61"/>
-
-    <ellipse cx="53" cy="124"
-      rx="17" ry="9" fill="#222e40"/>
-
-    <ellipse cx="99" cy="124"
-      rx="17" ry="9" fill="#222e40"/>
-
-    <path d="M37 48 L29 12
-      Q28 5 36 10 L62 35Z"
-      fill="#1a2435" stroke="#46556c"/>
-
-    <path d="M91 35 L118 10
-      Q126 5 124 16 L116 50Z"
-      fill="#1a2435" stroke="#46556c"/>
-
-    <path d="M38 22 L42 39 L53 35Z"
-      fill="#79677f"/>
-
-    <path d="M115 22 L101 35 L112 39Z"
-      fill="#79677f"/>
-
-    <ellipse cx="77" cy="65"
-      rx="51" ry="40"
-      fill="#1d283a" stroke="#3c4d64"/>
-
-    <g class="cat-eyes">
-
-      <ellipse cx="54" cy="61"
-        rx="14" ry="16" fill="#85caff"/>
-
-      <ellipse cx="99" cy="61"
-        rx="14" ry="16" fill="#85caff"/>
-
-      <ellipse cx="55" cy="63"
-        rx="8" ry="11" fill="#071426"/>
-
-      <ellipse cx="98" cy="63"
-        rx="8" ry="11" fill="#071426"/>
-
-      <circle cx="50" cy="55"
-        r="4" fill="#ffffff"/>
-
-      <circle cx="95" cy="55"
-        r="4" fill="#ffffff"/>
-
-    </g>
-
-    <path d="M71 76 Q77 73 83 76
-      L77 81Z" fill="#c49ba9"/>
-
-    <path d="M77 81 Q72 87 67 83
-      M77 81 Q82 87 87 83"
-      stroke="#aeb5c7"
-      stroke-width="1.3" fill="none"/>
-
-    <path d="M51 95 Q77 110 103 95"
-      stroke="#bda77c"
-      stroke-width="4" fill="none"/>
-
-    <path d="M80 102
-      A9 9 0 1 0 88 116
-      A8 8 0 0 1 80 102Z"
-      fill="#f1d8a0"/>
-
-  </g>
-
-</svg>
-`;
-
+  return `
+    <img
+      class="winwin-art"
+      src="winwin.png"
+      alt="Winwin"
+      draggable="false"
+    >
+  `;
 }
 
 /* Add Winwin to the world */
@@ -360,18 +228,197 @@ cat.innerHTML = `
 scene.appendChild(cat);
 
 const screen = document.createElement("div");
+
 screen.id = "pet-screen";
+
 world.appendChild(screen);
+
+/* Animation states */
 
 let sleeping = false;
 let moveTimer;
+let happyTimer;
+let opening = false;
+let lastInteraction = Date.now();
+
+const reducedMotion = matchMedia(
+  "(prefers-reduced-motion: reduce)"
+);
+
+function face(direction) {
+  cat.dataset.facing = direction;
+}
+
+face("right");
+
+function stopMoving() {
+
+  clearTimeout(moveTimer);
+
+  if (!scene.clientWidth || !scene.clientHeight) return;
+
+  const x =
+    cat.offsetLeft / scene.clientWidth * 100;
+
+  const y =
+    cat.offsetTop / scene.clientHeight * 100;
+
+  cat.style.transition = "none";
+
+  cat.style.left = x + "%";
+  cat.style.top = y + "%";
+
+  cat.classList.remove("walking");
+
+  void cat.offsetWidth;
+
+  cat.style.transition = "";
+
+}
+
+function happy() {
+
+  clearTimeout(happyTimer);
+
+  cat.classList.remove("curious");
+  cat.classList.add("happy");
+
+  happyTimer = setTimeout(() => {
+
+    cat.classList.remove("happy");
+
+  },960);
+
+}
+
+function sleepNow() {
+
+  stopMoving();
+
+  sleeping = true;
+
+  cat.classList.remove(
+    "happy",
+    "curious",
+    "walking"
+  );
+
+  cat.classList.add("sleeping");
+
+}
+
+function wake() {
+
+  sleeping = false;
+
+  lastInteraction = Date.now();
+
+  cat.classList.remove("sleeping");
+
+}
+
+/* Cursor detection */
+
+function nearCat(event) {
+
+  const r = cat.getBoundingClientRect();
+
+  const dx =
+    event.clientX - r.left - r.width / 2;
+
+  const dy =
+    event.clientY - r.top - r.height / 2;
+
+  return Math.hypot(dx,dy) <
+    Math.max(120,r.width * 1.4);
+
+}
+
+world.addEventListener("pointermove", event => {
+
+  if (
+    document.getElementById("intro")
+      .style.display !== "none" ||
+    screen.style.display === "flex" ||
+    opening
+  ) return;
+
+  const near = nearCat(event);
+
+  cat.classList.toggle(
+    "curious",
+    near && !cat.classList.contains("walking")
+  );
+
+  if (!near) return;
+
+  lastInteraction = Date.now();
+
+  if (sleeping) wake();
+
+  if (!cat.classList.contains("walking")) {
+
+    const r = cat.getBoundingClientRect();
+
+    const dx =
+      event.clientX - r.left - r.width / 2;
+
+    if (Math.abs(dx) > 12) {
+
+      face(dx < 0 ? "left" : "right");
+
+    }
+
+  }
+
+});
+
+world.addEventListener("pointerleave", () => {
+
+  cat.classList.remove("curious");
+
+});
+
+/* Automatic sleeping */
+
+setInterval(() => {
+
+  if (
+    document.getElementById("intro")
+      .style.display !== "none" ||
+    screen.style.display === "flex" ||
+    opening
+  ) {
+
+    lastInteraction = Date.now();
+
+    return;
+
+  }
+
+  if (
+    !sleeping &&
+    Date.now() - lastInteraction >= 60000
+  ) {
+
+    sleepNow();
+
+  }
+
+},1000);
+
+/* Name and emotions */
 
 function updateName() {
+
   cat.querySelector(".cat-name").textContent =
     pet.name;
 
-  cat.setAttribute("aria-label",
-    "Meet " + pet.name);
+  cat.setAttribute(
+    "aria-label",
+    "Meet " + pet.name
+  );
+
 }
 
 updateName();
@@ -383,6 +430,7 @@ function emotion(symbol) {
     document.getElementById("cat-emotion");
 
   bubble.classList.remove("cat-float");
+
   bubble.textContent = symbol;
 
   void bubble.offsetWidth;
@@ -406,7 +454,28 @@ function move(x,y) {
 
   if (sleeping) return;
 
+  if (!scene.clientWidth || !scene.clientHeight) return;
+
+  const currentX =
+    cat.offsetLeft / scene.clientWidth * 100;
+
+  const currentY =
+    cat.offsetTop / scene.clientHeight * 100;
+
+  if (
+    Math.abs(x-currentX) < .5 &&
+    Math.abs(y-currentY) < .5
+  ) return;
+
   clearTimeout(moveTimer);
+
+  if (Math.abs(x-currentX) > .5) {
+
+    face(x < currentX ? "left" : "right");
+
+  }
+
+  cat.classList.remove("curious","happy");
 
   cat.classList.add("walking");
 
@@ -414,7 +483,9 @@ function move(x,y) {
   cat.style.top = y + "%";
 
   moveTimer = setTimeout(() => {
+
     cat.classList.remove("walking");
+
   },5000);
 
 }
@@ -431,10 +502,19 @@ setInterval(() => {
 
   if (sleeping) return;
 
-  if (screen.style.display === "flex") return;
+  if (
+    screen.style.display === "flex" ||
+    opening ||
+    document.getElementById("intro")
+      .style.display !== "none"
+  ) return;
+
+  if (cat.classList.contains("curious")) return;
 
   const place = restingPlaces[
-    Math.floor(Math.random()*restingPlaces.length)
+    Math.floor(
+      Math.random() * restingPlaces.length
+    )
   ];
 
   move(...place);
@@ -446,14 +526,17 @@ setInterval(() => {
 function addBond(amount) {
 
   pet.bond += amount;
+
   save();
+
   updateStats();
 
 }
 
 function updateStats() {
 
-  const level = Math.floor(pet.bond/100)+1;
+  const level =
+    Math.floor(pet.bond / 100) + 1;
 
   const stats =
     document.getElementById("pet-stats");
@@ -465,35 +548,44 @@ function updateStats() {
     " · " + pet.bond + " XP";
 
   document.getElementById("pet-bond-fill")
-    .style.width = (pet.bond%100) + "%";
+    .style.width = (pet.bond % 100) + "%";
 
 }
 
-function wake() {
-
-  sleeping = false;
-  cat.classList.remove("sleeping");
-
-}
+/* Pet interactions */
 
 function interact(action) {
+
+  lastInteraction = Date.now();
 
   if (action === "pet") {
 
     wake();
+    happy();
+
     pet.petted++;
+
     addBond(5);
+
     emotion("♡");
-    message(pet.name + " is purring happily. ♡");
+
+    message(
+      pet.name + " is purring happily. ♡"
+    );
 
   }
 
   if (action === "feed") {
 
     wake();
+    happy();
+
     pet.fed++;
+
     addBond(10);
+
     emotion("🐟");
+
     message("Nom nom! That was delicious.");
 
   }
@@ -501,7 +593,9 @@ function interact(action) {
   if (action === "play") {
 
     wake();
+
     pet.played++;
+
     addBond(8);
 
     screen.style.display = "none";
@@ -510,6 +604,7 @@ function interact(action) {
       document.createElement("div");
 
     butterfly.className = "pet-butterfly";
+
     butterfly.textContent = "🦋";
 
     butterfly.style.left =
@@ -522,7 +617,7 @@ function interact(action) {
 
     move(
       Math.min(
-        parseFloat(cat.style.left || "34")+12,
+        parseFloat(cat.style.left || "34") + 12,
         79
       ),
       76
@@ -530,25 +625,32 @@ function interact(action) {
 
     emotion("✦");
 
-    setTimeout(() => butterfly.remove(),3000);
+    setTimeout(
+      () => butterfly.remove(),
+      3000
+    );
 
   }
 
   if (action === "sleep") {
 
-    sleeping = !sleeping;
-
-    cat.classList.toggle("sleeping",sleeping);
-
     if (sleeping) {
 
-      cat.classList.remove("walking");
-      emotion("Zzz");
-      message("Sweet dreams, " + pet.name + ".");
+      wake();
+
+      message(
+        pet.name + " is awake again."
+      );
 
     } else {
 
-      message(pet.name + " is awake again.");
+      sleepNow();
+
+      emotion("Zzz");
+
+      message(
+        "Sweet dreams, " + pet.name + "."
+      );
 
     }
 
@@ -557,8 +659,11 @@ function interact(action) {
   if (action === "call") {
 
     wake();
+
     screen.style.display = "none";
+
     move(43,76);
+
     emotion("♡");
 
   }
@@ -580,8 +685,10 @@ function openPet() {
 
       <h2 id="pet-display-name"></h2>
 
-      <button class="pet-rename"
-        id="rename-pet">
+      <button
+        class="pet-rename"
+        id="rename-pet"
+      >
         ✎ Change name
       </button>
 
@@ -611,8 +718,10 @@ function openPet() {
           ☾ Sleep / Wake
         </button>
 
-        <button data-action="call"
-          style="grid-column:1/-1">
+        <button
+          data-action="call"
+          style="grid-column:1/-1"
+        >
           ✦ Call companion
         </button>
 
@@ -650,10 +759,13 @@ function openPet() {
 
       if (name && name.trim()) {
 
-        pet.name = name.trim().slice(0,24);
+        pet.name =
+          name.trim().slice(0,24);
 
         save();
+
         updateName();
+
         openPet();
 
       }
@@ -665,31 +777,66 @@ function openPet() {
 
       screen.style.display = "none";
 
+      lastInteraction = Date.now();
+
     };
 
   updateStats();
+
   screen.style.display = "flex";
 
 }
 
-cat.onclick = openPet;
+/* Click animation */
 
-cat.addEventListener("keydown",event => {
+function greet() {
 
-  if (event.key === "Enter" ||
-      event.key === " ") {
+  if (
+    opening ||
+    screen.style.display === "flex"
+  ) return;
+
+  opening = true;
+
+  wake();
+
+  stopMoving();
+
+  happy();
+
+  setTimeout(() => {
+
+    opening = false;
+
+    openPet();
+
+  }, reducedMotion.matches ? 0 : 960);
+
+}
+
+cat.onclick = greet;
+
+cat.addEventListener("keydown", event => {
+
+  if (
+    event.key === "Enter" ||
+    event.key === " "
+  ) {
 
     event.preventDefault();
-    openPet();
+
+    greet();
 
   }
 
 });
 
-document.addEventListener("keydown",event => {
+document.addEventListener("keydown", event => {
 
   if (event.key === "Escape") {
+
     screen.style.display = "none";
+
   }
 
 });
