@@ -1,5 +1,4 @@
-
-/* DREAMSCAPE — Winwin Storybook Upgrade */
+/* DREAMSCAPE — Animated Winwin Storybook Upgrade */
 
 (() => {
 
@@ -15,28 +14,18 @@ style.textContent = `
 .winwin-art {
   display:block;
   width:100%;
+  aspect-ratio:1;
   object-fit:contain;
   filter:drop-shadow(0 5px 12px #07142666);
-  animation:winwinBreath 4s ease-in-out infinite;
-}
-
-@keyframes winwinBreath {
-  0%,100% {transform:scale(1)}
-  50% {transform:scale(1.025)}
+  pointer-events:none;
 }
 
 #little-soul {
   width:clamp(70px,12%,150px);
 }
 
-#little-soul.walking .winwin-art {
-  animation:catWalk .4s infinite alternate;
-}
-
-#little-soul.sleeping .winwin-art {
-  transform:scaleY(.85);
-  transform-origin:bottom;
-  animation:none;
+#little-soul[data-facing="left"] .winwin-art {
+  transform:scaleX(-1);
 }
 
 #pet-screen {
@@ -129,70 +118,186 @@ style.textContent = `
   filter:drop-shadow(0 0 8px #a9d9ff);
 }
 
-@media(prefers-reduced-motion:reduce) {
-  .winwin-art {
-    animation:none!important;
-  }
-}
-
 `;
 
 document.head.appendChild(style);
 
-/* Replace temporary SVG with Winwin artwork */
+/* Animation assets */
 
-function replaceCat(container) {
+const assets = {
 
-  const svg = container.querySelector("svg");
+  idle: "winwin-idle.gif",
 
-  if (!svg) return;
+  walking: "winwin-walking.gif",
 
-  if (svg.dataset.upgrading === "true") return;
+  happy: "winwin-happy.gif",
 
-  svg.dataset.upgrading = "true";
+  sleeping: "winwin-sleeping.gif",
 
-  const img = document.createElement("img");
+  curious: "winwin-curious.gif"
 
-  img.className = "winwin-art";
-  img.alt = "Winwin, a fluffy black kitten";
-  img.draggable = false;
+};
 
-  img.onload = () => {
+const reduced = matchMedia(
+  "(prefers-reduced-motion: reduce)"
+);
 
-    if (svg.isConnected) {
-      svg.replaceWith(img);
+/* Preload all animations */
+
+const preload = Object.values(assets).map(src => {
+
+  const img = new Image();
+
+  img.src = src;
+
+  return img;
+
+});
+
+/* Detect Winwin's current state */
+
+function state() {
+
+  if (cat.classList.contains("sleeping")) {
+
+    return "sleeping";
+
+  }
+
+  if (cat.classList.contains("happy")) {
+
+    return "happy";
+
+  }
+
+  if (cat.classList.contains("walking")) {
+
+    return "walking";
+
+  }
+
+  if (cat.classList.contains("curious")) {
+
+    return "curious";
+
+  }
+
+  return "idle";
+
+}
+
+/* Update animation */
+
+function update(container, mode) {
+
+  if (!container) return;
+
+  let img =
+    container.querySelector(".winwin-art");
+
+  const svg =
+    container.querySelector("svg");
+
+  if (!img && svg) {
+
+    img = document.createElement("img");
+
+    img.className = "winwin-art";
+
+    img.alt =
+      "Winwin, a fluffy black kitten";
+
+    img.draggable = false;
+
+    svg.replaceWith(img);
+
+  }
+
+  if (!img) return;
+
+  img.onerror = () => {
+
+    if (
+      img.getAttribute("src") !== "winwin.png"
+    ) {
+
+      img.src = "winwin.png";
+
     }
 
   };
 
-  img.onerror = () => {
+  const src = reduced.matches
+    ? "winwin.png"
+    : assets[mode];
 
-    console.warn(
-      "Winwin artwork is not available yet."
-    );
+  if (img.dataset.animation !== src) {
 
-  };
+    img.dataset.animation = src;
 
-  img.src = "winwin.png";
+    img.src = src;
+
+  }
 
 }
 
-replaceCat(cat);
+/* Synchronize world and pet menu */
 
-/* Update portrait whenever pet menu opens */
+function render() {
 
-const observer = new MutationObserver(() => {
+  const mode = state();
+
+  update(cat, mode);
 
   const portrait =
     screen.querySelector(".pet-portrait");
 
-  if (portrait) replaceCat(portrait);
+  const portraitMode =
+    mode === "walking" ||
+    mode === "curious"
+      ? "idle"
+      : mode;
+
+  update(portrait, portraitMode);
+
+}
+
+/* Observe changes in Winwin's behavior */
+
+const catObserver = new MutationObserver(() => {
+
+  render();
 
 });
 
-observer.observe(screen,{
+catObserver.observe(cat, {
+
+  attributes:true,
+
+  attributeFilter:["class"]
+
+});
+
+/* Observe pet menu */
+
+const screenObserver = new MutationObserver(() => {
+
+  render();
+
+});
+
+screenObserver.observe(screen, {
+
   childList:true,
+
   subtree:true
+
 });
+
+reduced.addEventListener("change", render);
+
+/* Initialize Winwin */
+
+render();
 
 })();
