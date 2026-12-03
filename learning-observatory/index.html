@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Observatory</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px 5px;
+  background: transparent;
+  font-family: Georgia, serif;
+  color: #344b60;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+}
+
+.heading {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-align: center;
+  color: #8293a5;
+  margin-bottom: 18px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat {
+  text-align: center;
+  padding: 16px 4px;
+  background: #7895b00c;
+  border: 1px solid #7895b033;
+  border-radius: 6px;
+}
+
+.number {
+  font-size: 36px;
+  color: #6386a6;
+}
+
+.label {
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.progress-section {
+  margin-top: 20px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.track {
+  height: 6px;
+  background: #7895b025;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #a4b8cc, #557c9e);
+  border-radius: 10px;
+  transition: width 1s ease;
+}
+
+.footer {
+  text-align: center;
+  font-size: 10px;
+  color: #8293a5;
+  margin-top: 15px;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    color: #c2d0de;
+  }
+
+  .number {
+    color: #a4b8cc;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="heading">
+    ✧ THE OBSERVATORY ✧
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="number" id="skills">--</div>
+      <div class="label">Skills explored</div>
+    </div>
+
+    <div class="stat">
+      <div class="number" id="logs">--</div>
+      <div class="label">Learning logs</div>
+    </div>
+
+    <div class="stat">
+      <div class="number" id="projects">--</div>
+      <div class="label">Personal projects</div>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Overall skill progress</span>
+      <span id="progress">--%</span>
+    </div>
+
+    <div class="track">
+      <div class="bar" id="bar"></div>
+    </div>
+  </div>
+
+  <div class="footer" id="footer">
+    Connecting to the universe...
+  </div>
+
+</div>
+
+<script>
+async function updateStats() {
+  try {
+    const response = await fetch(
+      "./stats.json?t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("Data unavailable");
+    }
+
+    const data = await response.json();
+
+    ["skills", "logs", "projects"].forEach(key => {
+      document.getElementById(key).textContent =
+        String(data[key]).padStart(2, "0");
+    });
+
+    document.getElementById("progress").textContent =
+      Number(data.progress).toFixed(1) + "%";
+
+    document.getElementById("bar").style.width =
+      Math.max(0, Math.min(100, data.progress)) + "%";
+
+    document.getElementById("footer").textContent =
+      "✧ Last synced · " +
+      new Date(data.updatedAt).toLocaleString();
+
+  } catch (error) {
+    document.getElementById("footer").textContent =
+      "Unable to sync · Please try again later";
+  }
+}
+
+updateStats();
+setInterval(updateStats, 60000);
+</script>
+</body>
+</html>
