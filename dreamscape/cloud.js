@@ -484,14 +484,14 @@ async function load() {
 
     }
 
-    if (!confirm(
-      "Load cloud progress? Your current progress will be backed up."
-    )) {
-
-      status("Load cancelled");
-      return;
-
-    }
+    if (window.self === window.top) {
+  if (!confirm(
+    "Load cloud progress? Your current progress will be backed up."
+  )) {
+    status("Load cancelled");
+    return;
+  }
+}
 
     restore(remote);
 
