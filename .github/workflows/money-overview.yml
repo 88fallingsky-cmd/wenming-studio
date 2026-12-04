@@ -1,0 +1,38 @@
+name: Money Overview
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: money-overview
+  cancel-in-progress: false
+
+jobs:
+  update-money:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch money data
+        env:
+          NOTION_MONEY_TOKEN: ${{ secrets.NOTION_MONEY_TOKEN }}
+          MONEY_PASSWORD: ${{ secrets.MONEY_PASSWORD }}
+        run: node money-overview/fetch-money.mjs
+
+      - name: Save encrypted data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add money-overview/money.json
+          git diff --cached --quiet || git commit -m "Update money data"
+          git push
