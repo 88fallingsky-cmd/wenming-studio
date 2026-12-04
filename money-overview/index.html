@@ -1,0 +1,84 @@
+<p>Snow inside the lantern.</p>
+<h1>My Financial Universe</h1>
+<p id="month"></p>
+<div class="card">
+    <p>Available balance · AMD</p>
+    <h2 id="balance-amd">0</h2>
+
+    <div class="summary">
+    <div>
+    <p>Income</p>
+    <h3 id="income-amd">0</h3>
+    </div>
+
+    <div>
+    <p>Expense</p>
+    <h3 id="expense-amd">0</h3>
+    </div>
+  </div>
+  
+</div>
+
+<div class="card">
+    <p>Available balance · IDR</p>
+    <h2 id="balance-idr">0</h2>
+
+  <div class="summary">
+    <div>
+    <p>Income</p>
+    <h3 id="income-idr">0</h3>
+    </div>
+
+    <div>
+    <p>Expense</p>
+    <h3 id="expense-idr">0</h3>
+    </div>
+  </div>
+    
+</div>
+
+<div class="card">
+  <p>Saving allocation · IDR</p>
+  <h2 id="saving-total">0</h2>
+
+  <p id="saving-percent">0% allocated</p>
+  <p id="saving-remaining">0 remaining</p>
+</div>
+
+<div class="progress">
+    <div id="progress-bar"></div>
+</div>
+
+<style>
+  body{
+  background-color: #e5eff7;
+  color: #263e58;
+  font-family: serif;
+  padding: 15px;
+  }
+
+  .card{
+    background-color: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+  }
+
+  .summary {
+    display: flex;
+    justify-content: space-between;
+}
+
+  .progress {
+    background-color: #d6e2ed;
+    height: 10px;
+    border-radius: 10px;
+  }
+
+  #progress-bar {
+    background-color: #779dc5;
+    height: 100%;
+    width: 50%;
+    border-radius: 10px;
+}
+</style>
